@@ -1,3 +1,5 @@
+import os
+
 from sqlmodel import Session, select
 from app.core.database import create_all_tables, engine
 from app.core.security import hash_password
@@ -10,25 +12,53 @@ from app.modules.usuarios.models import Usuario
 def run_seed() -> None:
     create_all_tables()
     with Session(engine) as session:
-        # 1. Usuario admin idempotente
-        admin = session.exec(select(Usuario).where(Usuario.username == "admin")).first()
-        if not admin:
-            admin = Usuario(
-                username="admin",
-                full_name="Administrador Food Store",
-                email="admin@foodstore.com",
-                hashed_password=hash_password("Admin1234!"),
-                role="admin",
+        # 1. Usuario admin idempotente desde variables de entorno
+        admin_username = os.getenv("ADMIN_USERNAME")
+        admin_password = os.getenv("ADMIN_PASSWORD")
+
+        if admin_username and admin_password:
+            admin = session.exec(
+                select(Usuario).where(Usuario.username == admin_username)
+            ).first()
+            if not admin:
+                admin = Usuario(
+                    username=admin_username,
+                    full_name="Administrador Food Store",
+                    email="admin@foodstore.com",
+                    hashed_password=hash_password(admin_password),
+                    role="admin",
+                    disabled=False,
+                )
+                session.add(admin)
+                session.commit()
+                session.refresh(admin)
+                print(f"Admin creado: {admin_username}")
+            else:
+                print(f"Admin '{admin_username}' ya existente.")
+        else:
+            print("Variables ADMIN_USERNAME / ADMIN_PASSWORD no definidas. Se omite creación de admin.")
+
+        # 2. Usuario cliente de demostración idempotente
+        demo_user = session.exec(
+            select(Usuario).where(Usuario.username == "demo")
+        ).first()
+        if not demo_user:
+            demo_user = Usuario(
+                username="demo",
+                full_name="Cliente Demo",
+                email="demo@foodstore.com",
+                hashed_password=hash_password("Demo1234!"),
+                role="user",
                 disabled=False,
             )
-            session.add(admin)
+            session.add(demo_user)
             session.commit()
-            session.refresh(admin)
-            print("Admin creado: admin / Admin1234!")
+            session.refresh(demo_user)
+            print("Cliente demo creado: demo / Demo1234!")
         else:
-            print("Admin ya existente.")
+            print("Cliente demo ya existente.")
 
-        # 2. Categorías idempotentes (al menos 3)
+        # 3. Categorías idempotentes (al menos 3)
         categorias_data = [
             {"nombre": "Hamburguesas", "descripcion": "Hamburguesas artesanales a la parrilla"},
             {"nombre": "Pizzas", "descripcion": "Pizzas a la piedra con masa madre"},
@@ -51,7 +81,7 @@ def run_seed() -> None:
                 session.refresh(cat)
             categorias_map[cat.nombre] = cat
 
-        # 3. Productos idempotentes (al menos 8 con stock)
+        # 4. Productos idempotentes (al menos 8 con stock)
         productos_data = [
             {
                 "categoria": "Hamburguesas",

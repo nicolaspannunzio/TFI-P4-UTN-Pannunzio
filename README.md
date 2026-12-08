@@ -7,8 +7,7 @@ Tecnicatura Universitaria en Programación a Distancia (TUPaD) — **UTN**
 
 | | |
 |---|---|
-| **Repositorio** | https://github.com/nicolaspannunzio/TFI-P4-UTN-Pannunzio |
-| **Video de demostración** | https://drive.google.com/drive/folders/1Y8SWSsWyabUmJdoPvApVUcpvFILzzAyI?usp=drive_link |
+| **Repositorio** | https://github.com/nicolaspannunzio/TFI-P4-UTN-Pannunzio
 
 ---
 
@@ -160,7 +159,7 @@ Abrir **http://localhost:5173** (usar `localhost` y no `127.0.0.1`, para que la 
 
 | Rol | Usuario | Contraseña |
 |---|---|---|
-| Administrador (creado por el seed) | `admin` | `Admin1234!` |
+| Administrador (creado por el seed) | `Demo` | `Demo1234!` |
 | Cliente | Se crea desde **/register** | mínimo 8 caracteres |
 
 ---
